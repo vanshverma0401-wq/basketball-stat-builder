@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.playwright-cli/
+local-data*/
+output/
+*.sqlite
+*.sqlite3
+*.db

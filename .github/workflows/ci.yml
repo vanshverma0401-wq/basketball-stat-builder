@@ -1,0 +1,29 @@
+name: V1 checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Verify source and run the full V1 suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          sha256sum --strict -c SHA256SUMS.txt
+          uv sync --locked --python 3.13
+          uv run --locked python -B launch.py --verify
+          BASKETBALL_DATA_DIR="$RUNNER_TEMP/stat-builder-tests" uv run --locked python -B -m pytest -q -p no:cacheprovider

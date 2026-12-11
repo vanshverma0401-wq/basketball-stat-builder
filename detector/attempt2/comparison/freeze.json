@@ -1,0 +1,10 @@
+{
+  "source_hashes": {
+    "propose_attempts.py": "f719aa107e1c6c16c99abd2d3f273688069c185e313ff9f60c6476e462e81111",
+    "propose_attempts_calibrated.py": "d34bb8d37c15de0fb223881dcd274ec8140357125a82a8904b6015b191e81860",
+    "propose_attempts_fixed_portrait.py": "1311b9e176131f959892d367391ec4e6a3b7eb51f46595cc08869ae3447a382c",
+    "propose_attempts_tuned.py": "badbfe9d45790a1ec5ef530aa6e45f0a79678b1c72af2ae2c266ad3495c66e08",
+    "propose_attempts_v2.py": "ba689baeaa435015e43921d85c28aa2e05b2bd77aa74fc9e7cd79ccdbc413150",
+    "propose_attempts_v3.py": "37db05eb8983fb30afe63542d5e0813da46480a1f9d134bd3ae0660f350bdb4b"
+  }
+}

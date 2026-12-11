@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Basketball Stat Builder</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="identity" href="/" aria-label="Basketball Stat Builder home">
+        <span class="court-mark" aria-hidden="true"><i></i><b></b></span>
+        <span>Basketball <strong>Stat Builder</strong></span>
+      </a>
+      <span class="local-label"><span aria-hidden="true"></span> Local workspace</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-head">
+      <div>
+        <h1>Film review</h1>
+        <p>Mark shots on the footage and review the box score.</p>
+      </div>
+      <div class="session-actions">
+        <label class="sr-only" for="video-select">Choose a video</label>
+        <select id="video-select" hidden></select>
+        <button type="button" class="button primary upload-button" id="open-upload">
+          <span class="upload-icon" aria-hidden="true">↑</span> Upload video
+        </button>
+        <input type="file" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv,.avi,.mts,.m2ts" id="video-file" hidden>
+      </div>
+    </div>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="error" class="notice error" role="alert" hidden></div>
+
+    <section id="review-queue" class="review-queue" aria-labelledby="review-queue-heading" hidden>
+      <div class="section-head review-queue-head">
+        <div>
+          <h2 id="review-queue-heading" tabindex="-1">Shot review queue</h2>
+          <p class="section-detail" id="review-queue-kind"></p>
+        </div>
+        <div class="review-queue-actions">
+          <button type="button" class="button" id="review-queue-change-kind">Shot category</button>
+          <button type="button" class="button" id="review-queue-close">Back to playback</button>
+        </div>
+      </div>
+      <div class="review-queue-tools">
+        <form id="review-queue-add-form" class="review-queue-actions">
+          <label for="review-queue-time">Observed release (s)</label>
+          <input type="number" id="review-queue-time" min="0" step="any" required>
+          <button type="submit" class="button" id="review-queue-add">Queue release</button>
+          <button type="button" class="button" id="review-queue-add-marked" hidden>Queue marked release</button>
+        </form>
+        <div class="review-queue-actions">
+          <button type="button" class="button outline-accent" id="review-queue-load">Load evidence</button>
+          <button type="button" class="button" id="review-queue-cancel" hidden>Cancel loading</button>
+          <button type="button" class="button" id="review-queue-undo" hidden>Undo queue decision</button>
+          <button type="button" class="button" id="review-queue-retry-save" hidden>Retry save</button>
+          <button type="button" class="button" id="review-queue-prev" aria-label="Previous shots">←</button>
+          <span id="review-queue-page" class="section-detail"></span>
+          <button type="button" class="button" id="review-queue-next" aria-label="Next shots">→</button>
+        </div>
+      </div>
+      <p class="section-detail" id="review-queue-status" role="status"></p>
+      <div id="review-queue-cards" class="review-queue-cards"></div>
+    </section>
+
+    <div class="workspace">
+      <section class="film" aria-labelledby="film-name">
+        <div class="section-head film-head">
+          <div class="film-ident">
+            <h2 id="film-name">Review a video</h2>
+            <span class="fixture-mark" id="fixture-mark" hidden>Manual fixture</span>
+          </div>
+          <div class="film-actions">
+            <time id="film-duration" class="time-label" hidden></time>
+            <button type="button" class="button outline-accent" id="open-suggestions" disabled>Suggest shots</button>
+          </div>
+        </div>
+        <div class="screen">
+          <video id="film-video" controls playsinline preload="metadata" aria-label="Review footage" hidden></video>
+          <div id="outcome-strip-rim-target" aria-hidden="true" hidden></div>
+          <div class="film-empty" id="film-empty">
+            <div class="empty-court" aria-hidden="true"><i></i><b></b></div>
+            <p id="empty-label">Upload footage to start reviewing shots.</p>
+          </div>
+        </div>
+        <div class="timeline" id="timeline" hidden>
+          <div class="timeline-head">
+            <h3>Shot timeline</h3>
+            <div class="timeline-actions">
+              <span id="playback-time" class="time-label">0:00.00</span>
+              <button type="button" class="button" id="outcome-strip-rim-set" aria-expanded="false" aria-controls="outcome-strip-rim-form" hidden>Set rim focus</button>
+              <button type="button" class="button" id="start-manual-review" hidden>Mark during playback</button>
+              <button type="button" class="button outline-accent" id="review-full-clip" hidden>Review cues during playback</button>
+            </div>
+          </div>
+          <form id="outcome-strip-rim-form" class="rim-focus-fields" aria-label="Rim focus for evidence and suggestions" hidden>
+            <button type="button" class="button" id="outcome-strip-rim-pick" aria-pressed="false">Pick on video</button>
+            <label>Rim X <span>0 left · 1 right</span><input id="outcome-strip-rim-x" type="number" min="0" max="1" step="any" inputmode="decimal" required></label>
+            <label>Rim Y <span>0 top · 1 bottom</span><input id="outcome-strip-rim-y" type="number" min="0" max="1" step="any" inputmode="decimal" required></label>
+            <button class="button outline-accent" id="outcome-strip-rim-apply">Apply focus</button>
+            <span id="outcome-strip-rim-status" class="section-detail" role="status"></span>
+          </form>
+          <div class="timeline-track" id="timeline-track">
+            <div class="timeline-rail" aria-hidden="true"></div>
+            <span class="playhead" id="playhead" aria-hidden="true"></span>
+            <div id="timeline-markers"></div>
+          </div>
+          <div class="timeline-footer" aria-hidden="true"><span>0:00</span><span id="timeline-end"></span></div>
+        </div>
+        <section class="live-review" id="live-review" aria-labelledby="live-heading" hidden>
+          <div class="section-head">
+            <h2 id="live-heading" tabindex="-1">Playback review</h2>
+            <div class="live-actions">
+              <button type="button" class="button" id="review-queue-bookmark">Queue playhead</button>
+              <button type="button" class="button outline-accent" id="review-queue-open" aria-controls="review-queue">Review queue</button>
+              <button type="button" class="button" id="live-stop">Stop review</button>
+            </div>
+          </div>
+          <div class="live-fields">
+            <label>Shot category
+              <select id="live-shot-kind">
+                <option value="field_goal">Field goal</option>
+                <option value="free_throw">Free throw</option>
+              </select>
+            </label>
+            <label id="live-points-field">Point value
+              <select id="live-shot-points">
+                <option value="">Unknown</option>
+                <option value="2">2PT</option>
+                <option value="3">3PT</option>
+              </select>
+            </label>
+            <label>Shot tag
+              <select id="live-shot-tag">
+                <option value="">No tag</option>
+                <option value="layup">Layup</option>
+                <option value="dunk">Dunk</option>
+                <option value="jump">Jump shot</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+          <div class="live-actions" id="live-cue-actions" hidden>
+            <label class="sr-only" for="live-cue-select">Choose a pending cue</label>
+            <select id="live-cue-select">
+              <option value="">Follow playback</option>
+            </select>
+            <span id="live-cue-label" tabindex="-1" role="status">No active suggestion</span>
+            <button type="button" class="button outline-accent" id="show-cue-strip" aria-controls="outcome-strip" aria-describedby="live-cue-label" hidden>Cue evidence</button>
+            <button type="button" class="button" id="review-cue-outcome" aria-describedby="live-cue-label" hidden>Replay cue</button>
+            <button type="button" class="button outline-accent" id="live-made" aria-label="Mark suggestion made" aria-describedby="live-cue-label">Made</button>
+            <button type="button" class="button" id="live-missed" aria-label="Mark suggestion missed" aria-describedby="live-cue-label">Missed</button>
+            <button type="button" class="button" id="live-dismiss" aria-label="Dismiss suggestion" aria-describedby="live-cue-label">Dismiss</button>
+            <button type="button" class="button" id="live-undo">Undo dismissal</button>
+            <label class="live-correction" id="live-use-bookmark-field" hidden>
+              <input type="checkbox" id="live-use-bookmark">
+              <span id="live-bookmark-choice">Use marked release</span>
+            </label>
+          </div>
+          <div class="live-actions">
+            <div class="live-mark-description">
+              <span id="live-mark-label" role="status">Mark at playhead</span>
+              <span id="live-release-target" role="status" hidden></span>
+            </div>
+            <button type="button" class="button" id="live-mark-release" aria-describedby="live-mark-label">Mark release</button>
+            <button type="button" class="button outline-accent" id="show-outcome-strip" aria-controls="outcome-strip" aria-describedby="live-mark-label" hidden>Outcome frames</button>
+            <button type="button" class="button" id="show-release-strip" aria-controls="outcome-strip" aria-describedby="live-mark-label" hidden>Release frames</button>
+            <button type="button" class="button" id="review-outcome" aria-describedby="live-mark-label live-release-target" hidden>Replay outcome</button>
+            <button type="button" class="button outline-accent" id="live-mark-made" aria-label="Mark made at playhead" aria-describedby="live-release-target">Made</button>
+            <button type="button" class="button" id="live-mark-missed" aria-label="Mark missed at playhead" aria-describedby="live-release-target">Missed</button>
+            <button type="button" class="button" id="live-release-manual" hidden>Use manual entry</button>
+            <button type="button" class="button" id="live-clear-release" hidden>Clear release</button>
+          </div>
+          <div class="live-actions observed-actions" role="group" aria-labelledby="live-observed-label">
+            <span id="live-observed-label" class="section-detail">Add observed attempt</span>
+            <button type="button" class="button outline-accent" id="live-observed-made" aria-describedby="live-observed-label">Add make</button>
+            <button type="button" class="button" id="live-observed-missed" aria-describedby="live-observed-label">Add miss</button>
+            <button type="button" class="button" id="live-undo-observed" hidden>Undo addition</button>
+          </div>
+          <section id="outcome-strip" class="outcome-strip" aria-labelledby="outcome-strip-heading" hidden>
+            <div class="section-head outcome-strip-head">
+              <h3 id="outcome-strip-heading">Outcome frames</h3>
+              <div class="live-actions">
+                <button type="button" class="button evidence-view" id="outcome-view-rim" aria-pressed="true" aria-controls="outcome-strip-frames">Rim</button>
+                <button type="button" class="button evidence-view" id="outcome-view-release" aria-pressed="false" aria-controls="release-strip-frames">Release</button>
+                <button type="button" class="button" id="outcome-strip-zoom" aria-pressed="false" disabled>Zoom frames</button>
+                <button type="button" class="button" id="review-queue-drill-return" hidden>Back to queue</button>
+                <button type="button" class="button" id="outcome-strip-close">Hide frames</button>
+              </div>
+            </div>
+            <p class="section-detail" id="outcome-strip-status" role="status"></p>
+            <div id="outcome-strip-frames" class="outcome-strip-frames" role="list"></div>
+            <div id="release-strip-controls" class="live-actions release-strip-controls" hidden>
+              <button type="button" class="button" id="release-strip-earlier">Earlier window</button>
+              <button type="button" class="button" id="release-strip-neighbors" aria-pressed="false">Adjacent frames</button>
+              <button type="button" class="button" id="release-strip-later">Later window</button>
+            </div>
+            <div id="release-strip-frames" class="outcome-strip-frames release-strip-frames" role="list" hidden></div>
+          </section>
+          <div class="live-actions outcome-controls" id="outcome-inspection" aria-label="Outcome inspection" role="group" hidden>
+            <span id="outcome-review-status" role="status"></span>
+            <button type="button" class="button" id="outcome-replay" aria-label="Replay outcome window">Replay</button>
+            <button type="button" class="button" id="outcome-flight" aria-pressed="false" hidden>Full flight</button>
+            <button type="button" class="button" id="outcome-back" aria-label="Step back 0.1 seconds">−0.1 s</button>
+            <button type="button" class="button" id="outcome-forward" aria-label="Step forward 0.1 seconds">+0.1 s</button>
+            <button type="button" class="button" id="outcome-rate" aria-label="Half-speed inspection" aria-pressed="false">0.5×</button>
+            <button type="button" class="button" id="outcome-zoom" aria-pressed="false">2× zoom</button>
+            <button type="button" class="button" id="outcome-exit">Back to playback</button>
+          </div>
+          <div class="live-actions">
+            <p class="section-detail" id="live-status" role="status" hidden></p>
+            <button type="button" class="button" id="live-undo-release" hidden>Undo cue decision</button>
+            <button type="button" class="button" id="live-retry" hidden>Retry save</button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side-panel" aria-label="Box score and shot editor">
+        <section class="box-score" aria-labelledby="stats-heading">
+          <div class="section-head">
+            <h2 id="stats-heading">Box score</h2>
+            <span class="section-detail">Confirmed field goals</span>
+          </div>
+          <div class="fg-highlight">
+            <div class="fg-rate">
+              <span id="fg-pct">—</span><span id="fg-pct-unit" class="fg-unit" hidden>%</span>
+            </div>
+            <div class="fg-caption">
+              <span>Field goal %</span>
+              <span id="fg-ratio">0 made / 0 resolved</span>
+            </div>
+          </div>
+          <dl class="score-totals">
+            <div><dt>Attempts</dt><dd id="attempts">0</dd></div>
+            <div><dt>Made</dt><dd id="made">0</dd></div>
+            <div><dt>Missed</dt><dd id="missed">0</dd></div>
+            <div><dt>Pending</dt><dd id="pending">0</dd></div>
+          </dl>
+          <div class="split-head"><span>Shot value</span><span>Made / resolved</span></div>
+          <ul id="splits" class="splits">
+            <li><button type="button" data-filter="2pt" disabled><span>2PT</span><span id="twos">0 / 0</span></button></li>
+            <li><button type="button" data-filter="3pt" disabled><span>3PT</span><span id="threes">0 / 0</span></button></li>
+            <li><button type="button" data-filter="unknown-value" disabled><span>Unknown value</span><span id="unknown">0 / 0</span></button></li>
+          </ul>
+          <button type="button" id="counted-shots" class="text-button" disabled>Show counted shots <span aria-hidden="true">↗</span></button>
+        </section>
+
+        <section id="shot-editor" class="editor" aria-labelledby="editor-heading" hidden>
+          <div class="section-head editor-head">
+            <div>
+              <h2 id="editor-heading">Edit shot</h2>
+              <p id="editor-meta"></p>
+            </div>
+            <button type="button" id="close-editor" class="button close-button" aria-label="Close shot editor">×</button>
+          </div>
+          <div class="editor-cue-row" id="editor-cue-row" hidden>
+            <span class="section-detail" id="cue-review-count"></span>
+            <button type="button" class="button" id="replay-cue">Replay cue</button>
+          </div>
+          <form id="shot-form">
+            <div class="edit-fields">
+              <div class="edit-time">
+                <label for="shot-time">Release time (s)</label>
+                <div class="time-input">
+                  <input type="number" id="shot-time" name="time_seconds" min="0" step="any" required>
+                  <button type="button" id="use-playhead" class="button">Use playhead</button>
+                </div>
+              </div>
+              <label>Shot category
+                <select id="shot-kind" name="kind">
+                  <option value="field_goal">Field goal</option>
+                  <option value="free_throw">Free throw</option>
+                </select>
+              </label>
+              <label>Outcome
+                <select id="shot-outcome" name="outcome">
+                  <option value="unknown">Needs review</option>
+                  <option value="made">Make</option>
+                  <option value="missed">Miss</option>
+                </select>
+              </label>
+              <label id="points-field">Point value
+                <select id="shot-points" name="points">
+                  <option value="">Unknown</option>
+                  <option value="2">2PT</option>
+                  <option value="3">3PT</option>
+                </select>
+              </label>
+              <label>Shot tag
+                <select id="shot-tag" name="tag">
+                  <option value="">No tag</option>
+                  <option value="layup">Layup</option>
+                  <option value="dunk">Dunk</option>
+                  <option value="jump">Jump shot</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+            </div>
+            <p id="editor-error" class="editor-error" role="alert" hidden></p>
+            <div class="editor-actions">
+              <button type="submit" class="button primary" id="save-shot">Save changes</button>
+              <button type="button" class="button" id="confirm-shot" hidden>Confirm shot</button>
+              <button type="button" class="text-button quiet" id="dismiss-shot" hidden>Dismiss</button>
+              <button type="button" class="button" id="restore-suggestion" hidden>Restore suggestion</button>
+            </div>
+          </form>
+        </section>
+      </aside>
+
+      <section class="shots" aria-labelledby="shots-heading">
+        <div class="section-head shots-head">
+          <div class="shots-title">
+            <h2 id="shots-heading">Shots</h2>
+            <span class="section-detail" id="shot-count">0 entries</span>
+          </div>
+          <div class="shots-actions">
+            <a class="button" id="export-shots" download hidden>Export shots CSV</a>
+            <button type="button" class="button outline-accent" id="add-shot" disabled><span class="add-icon" aria-hidden="true">+</span> Add shot</button>
+          </div>
+        </div>
+        <div class="shot-filters" id="shot-filters" hidden>
+          <label>Show <select id="shot-filter">
+            <option value="all">All shots</option>
+            <option value="counted">Confirmed field goals</option>
+            <option value="candidate">Suggestions</option>
+            <option value="dismissed">Dismissed</option>
+            <option value="2pt">Confirmed 2PT</option>
+            <option value="3pt">Confirmed 3PT</option>
+            <option value="unknown-value">Confirmed unknown value</option>
+          </select></label>
+          <button type="button" class="button outline-accent" id="review-suggestions" hidden>Review suggestions</button>
+        </div>
+        <p id="shots-empty" class="shots-empty">Select a video to review its shots.</p>
+        <div class="shot-table-wrap" id="shot-table-wrap" hidden>
+          <table class="shot-table">
+            <thead><tr><th scope="col">Release</th><th scope="col">Outcome</th><th scope="col">Shot</th><th scope="col">Status</th><th class="shot-action-col" scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="shot-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="assist-dialog" id="suggestion-dialog" aria-labelledby="suggestion-heading" aria-describedby="suggestion-description">
+    <div class="section-head">
+      <h2 id="suggestion-heading">Suggest shots</h2>
+      <button type="button" class="button close-button" id="close-suggestions" aria-label="Close suggestion setup">×</button>
+    </div>
+    <p class="assist-description" id="suggestion-description">Find a frame with a clear view of the hoop and mark the center of the rim. Suggestions need your review before they count.</p>
+    <form id="suggestion-form">
+      <div class="rim-map" id="rim-map">
+        <video id="rim-preview" playsinline muted preload="metadata" aria-hidden="true"></video>
+        <div class="rim-target" id="rim-target" aria-hidden="true"></div>
+        <span class="rim-marker" id="rim-marker" aria-hidden="true" hidden></span>
+        <span class="rim-loading" id="rim-loading">Loading frame…</span>
+      </div>
+      <div class="rim-scrub">
+        <label for="rim-frame">Rim frame</label>
+        <input type="range" id="rim-frame" min="0" max="0" step="any" value="0" disabled>
+        <time id="rim-frame-time" class="time-label">0:00.00</time>
+      </div>
+      <div class="rim-entry" aria-label="Rim coordinates">
+        <label for="rim-x">Rim X <span>0 left · 1 right</span>
+          <input type="number" id="rim-x" inputmode="decimal" min="0" max="1" step="any" required>
+        </label>
+        <label for="rim-y">Rim Y <span>0 top · 1 bottom</span>
+          <input type="number" id="rim-y" inputmode="decimal" min="0" max="1" step="any" required>
+        </label>
+      </div>
+      <p id="suggestion-progress" class="assist-message" role="status" hidden></p>
+      <p id="suggestion-error" class="assist-message editor-error" role="alert" hidden></p>
+      <div class="assist-actions">
+        <button type="button" class="button" id="keep-manual">Continue manually</button>
+        <button type="submit" class="button primary" id="run-suggestions" disabled>Find suggestions</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

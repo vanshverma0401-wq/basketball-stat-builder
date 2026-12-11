@@ -1,0 +1,13 @@
+[project]
+name = "basketball-stat-builder"
+version = "0.1.0"
+description = "Private local basketball film review"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "python-multipart", "uvicorn"]
+
+[dependency-groups]
+dev = ["httpx", "pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
