@@ -14,7 +14,7 @@ For a reproducible review, start with an empty data directory, upload through th
 
 ## Historical practice-clip acceptance
 
-The original V1 was exercised by an agent in Chrome from an empty database using the normal uploader on a private practice clip lasting 34 seconds, drawn from Vansh’s own practice footage. The operator played the complete imported video at 1×, corrected 7 linked cues to observed release frames, and manually added 2 uncued misses. Chrome displayed these saved results.
+The original V1 was tested end to end in Chrome by an automated browser session from an empty database using the normal uploader on a private practice clip lasting 34 seconds, drawn from Vansh’s own practice footage. The session played the complete imported video at 1×, corrected 7 linked cues to observed release frames, and manually added 2 uncued misses. Chrome displayed these saved results.
 
 | Attempts | Made | Missed | Pending | Field-goal percentage |
 | ---: | ---: | ---: | ---: | ---: |
