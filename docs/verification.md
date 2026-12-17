@@ -16,9 +16,9 @@ Chrome 158.0.8127.108 opened an empty SQLite store and uploaded the bundled seve
 | Statistics and persistence | 2 attempts, 1 make, 1 miss, 0 pending, 50.0% FG, 1/1 2PT, and 0/1 3PT. Reload preserved both rows and their IDs. |
 | Rerun | The same calibration proposed one cue and added zero rows. |
 | Export | The browser downloaded `basketball-shots.csv` with the two resolved rows in timestamp order. |
-| Browser errors | Zero runtime errors and zero failed app requests in the passing run. |
+| Browser errors | Zero runtime errors and zero observed API responses with HTTP status 400 or higher in the passing run. |
 
-The 69-test result and nine-attempt review in the [technical report](technical-report.md) refer to the earlier frozen acceptance on Vansh’s own practice footage. The two-reviewer study is designed and planned next; human timing and accuracy results are unavailable.
+The [technical report](technical-report.md) describes the earlier frozen package: it passed 69 automated tests and, separately, completed a nine-attempt walkthrough on Vansh’s own private practice footage. The two-reviewer study is designed and planned next; human timing and accuracy results are unavailable.
 
 ## Reproduce the browser check
 
@@ -38,3 +38,18 @@ npx --yes --package @playwright/cli playwright-cli -s=stat-builder-v1 close
 ```
 
 The script prints the assertion results and saves synthetic screenshots and the exported CSV under `output/playwright/`.
+
+## Additional Linux browser check, December 2026
+
+Run by Claude (AI assistant) on Ubuntu 24.04 x86_64 with Python 3.13.18 and dependencies installed from `uv.lock`, and FFmpeg from the system packages.
+
+Where each check ran:
+
+- **Fresh clone, December 17, 2026.** A new clone of the public repository at commit c938c4c with this documentation update applied as a patch, nothing else changed. In that clone: every file matched `SHA256SUMS.txt`, `launch.py --verify` reported `v1.0.0-prototype.1 verified`, the full suite passed **70 tests** with the same single Starlette deprecation warning, and the browser acceptance script in this page's reproduction section returned **PASS** in headless Chrome 158: 2 attempts, 1 made, 1 missed, 50.0% FG, rerun added zero rows, reload preserved both rows, the CSV held the two resolved rows, zero browser errors and zero observed API responses with HTTP status 400 or higher.
+- **Working copy, December 16, 2026.** The copy in which this update was prepared (the same commit, with the documentation edits in progress). The same browser script, run there with the same result, saved the two screenshots in `docs/assets/`. They show the synthetic clip only.
+
+The repository's automatic checks already run the source check and the test suite on Ubuntu on every push. This run adds the browser check on Linux. The commands and their output are in [receipts/linux-browser-check-2026-12-16.md](receipts/linux-browser-check-2026-12-16.md). It is a software and workflow check on the synthetic fixture and adds no evidence about real footage.
+
+## Automated acceptance is not human validation
+
+Every check on this page is automated acceptance: scripts and tests confirming that the software behaves as designed. The browser checks above, on macOS and on Linux, used the synthetic clip only. The earlier package's 69 automated tests and its separate nine-attempt walkthrough on Vansh's own private practice footage are reported in the [technical report](technical-report.md); they were run before this page's checks and are not repeated here. None of it is human validation. No measured comparison of assisted review against logging by hand has been run with reviewers, and no accuracy or time-saving figure is claimed. That measured check is the first item of the [roadmap](../ROADMAP.md).

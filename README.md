@@ -2,6 +2,19 @@
 
 Basketball Stat Builder examines how timestamped shot suggestions can support auditable review of basketball practice video. It combines deterministic rim-based cues with an editable shot log: historical acceptance on a private practice clip ended with **9 attempts, 6 makes, and 3 misses**, while the public synthetic workflow check ended with **2 attempts, 1 make, and 1 miss**. The [technical report](docs/technical-report.md) explains the method, the separate acceptance checks, and the limits of these examples.
 
+**Status:** public prototype `v1.0.0-prototype.1`, December 2026. It runs locally on your own clips; what comes next is in the [roadmap](ROADMAP.md).
+
+![The review page after the synthetic demo: the clip, the shot timeline and a box score showing 2 attempts, 1 made, 1 missed](docs/assets/review-box-score.png)
+
+*The review page after the bundled seven-second synthetic clip has been reviewed: one suggested shot confirmed as made, one shot added by hand as missed, and the box score that results. The clip is drawn shapes, not real footage.*
+
+<details>
+<summary>The shot review queue, with release and rim frames for a suggested shot</summary>
+
+![The shot review queue showing frames around the release and at the rim, with Made, Missed, Inspect and Reject buttons](docs/assets/review-queue.png)
+
+</details>
+
 ## Run locally
 
 Prerequisites are Python 3.11 or later, uv, and FFmpeg with FFprobe and H.264 encoding support on your PATH. The release was tested with Python 3.13. Open the page in a browser with H.264 playback support.
